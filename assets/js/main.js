@@ -158,7 +158,8 @@
   var ATTR_URL_KEYS = [
     "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
     "campaign_id", "campaign_name", "adset_id", "adset_name",
-    "ad_id", "ad_name", "placement", "site_source_name"
+    "ad_id", "ad_name", "placement", "site_source_name",
+    "trakyo_id"   // Trakyo's visitor id, carried page to page by trakyo-params.js
   ];
   // Paid only. Organic keeps the utm_* keys above so an IG bio or story link
   // tagged utm_source=instagram still tells the dashboard which post converted.
@@ -499,7 +500,9 @@
     // something for it to find, whichever order the two resolve in.
     var widget = document.createElement("div");
     widget.className = "iclosed-widget";
-    widget.setAttribute("data-url", url);
+    // trakyo_id and the ad params ride along on the event URL, so iClosed's
+    // form receives them too.
+    widget.setAttribute("data-url", carryParams(url));
     widget.title = host.getAttribute("data-booking-title") || "Choose a time for your call";
     widget.style.width = "100%";
     widget.style.height = "100%";
@@ -1042,6 +1045,15 @@
     } catch (err) { return ""; }
   }
 
+  /* Adds the visit's tracking parameters (trakyo_id, utm_*, ad ids) to a
+     same-site URL. Comes from assets/js/trakyo-params.js in <head>; a no-op if
+     that file failed to load. Never carries PII: that file refuses those keys. */
+  function carryParams(url) {
+    try {
+      return window.TBOParams ? window.TBOParams.withParams(url) : url;
+    } catch (err) { return url; }
+  }
+
   function confirmationPageFor(answer) {
     var override = confirmationPageOverride();
     if (override) return override;
@@ -1180,7 +1192,7 @@
         // "thankyou.html" to restore the three-step flow.
         // "yes" to the capital question lands on the pixelled page, "no" and
         // unanswered on the plain one. See CONFIRMATION SPLIT above.
-        window.location.href = confirmationPageFor(data.capital_10k); // no query string, no PII in URL
+        window.location.href = carryParams(confirmationPageFor(data.capital_10k)); // tracking params only, never PII
       }).catch(function () {
         if (submitBtn) { submitBtn.disabled = false; setBtnLabel(submitBtn, submitLabel); }
         alert("Something went wrong saving your seat. Please try again."); // placeholder UX
@@ -1843,7 +1855,7 @@
         var capital = (typeof data.capital_10k === "string" && data.capital_10k)
           ? data.capital_10k
           : recalledCapitalAnswer();
-        window.location.href = confirmationPageFor(capital);   // no query string, no PII in URL
+        window.location.href = carryParams(confirmationPageFor(capital));   // tracking params only, never PII
       }).catch(function () {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitLabel; }
         alert("Something went wrong confirming your seat. Please try again."); // placeholder UX

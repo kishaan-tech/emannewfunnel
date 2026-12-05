@@ -79,6 +79,62 @@ fields instead of 20. Any shared edit has to be applied to it by hand.
   On 5 Nov 2026 Tofeeq moved Dan + Rob first and removed the caveats from Eman's own proof, which the brief had asked for. Don't state how soon after buying the MVRK profit came: it was about four years.
   On 5 Nov 2026 Eman asked to protect Dan: first name only, described as a former C-suite executive at a Fortune 500 company who owns a brand. Never add his surname, employer or brand name back, including in alt text, filenames or the purchases table and screenshot.
   Fathom links, source PDFs and Pranav's screen-share still are internal and stay off the page.
+- `assets/js/ab.js` — native split test for the VSL hero (27 Nov 2026). Loaded synchronously in
+  `<head>` on `vsl`, `vsl-organic` and both confirmation pages (also on `vsl1`, where it does
+  nothing: `/vsl1` is left out because a headline variant would overwrite the one thing that page
+  exists for). Three elements are testable, marked `data-ab="pill"`, `data-ab="headline"` and
+  `data-ab="subhead"`. The campaign runs one ad set per avatar and each ad link names it:
+  `/vsl?avatar=a`, `b` or `c`. A visitor with an avatar gets, at random, that avatar's hero
+  (`avatar-a/b/c`) or the general hero (`holdout`, 50%); no avatar means general. `general` is
+  always the copy written in the HTML. The first assignment sticks in localStorage. Recorded
+  once per visitor: `view`, `play` (first click on the VSL), `form_start` (first click into the
+  iClosed form), `booked` (confirmation page, with the email iClosed puts in the redirect URL).
+  Rows go to `ab_events` in Eman's dashboard Supabase (`dhwkppufnurqbvbzshyp`, schema in
+  `tools/ab-schema.sql`, browser can insert only). Read them in that project's SQL editor:
+  `ab_results` (per avatar and variant) and `ab_leads` (one row per booked lead). The variant
+  and avatar also go to Clarity as session tags `lp_variant` / `lp_avatar` and to Callix as a
+  custom event `LP Variant`. `/vsl?ab=avatar-b` previews a variant without being counted.
+  Nothing is recorded from localhost, from automated browsers, or while the status is `"off"`.
+  The whole file runs in one try block: if it throws, the visitor sees the HTML copy. Never
+  reuse an experiment id for different copy.
+- VSL hosting and player: `initVslVideo()` plays Cloudflare Stream when `vslStreamId` in
+  `config.js` holds a 32-character uid, otherwise Wistia from `vslVideoId`; emptying
+  `vslStreamId` is the rollback to Wistia. With `vslPlayer: "turbo"` the Stream video runs in
+  our own player, `assets/js/vsl-player.js` (a VTurb-style player, 27 Nov 2026): a plain
+  `<video>` on the page fed by Stream's HLS manifest (hls.js from jsDelivr only where the
+  browser has no native HLS), muted autoplay under a "tap to turn on sound" cover that restarts
+  with sound, no controls or scrubbing, a progress bar eased by `vslBarCurve` so it moves fast
+  early, a "continue watching" prompt on return visits, and `play` / `watch_25/50/75/95` sent
+  to the split test. It is a `<video>` and not Cloudflare's iframe on purpose: the tap has to be
+  a user gesture in the same document or iPhone will not unmute. If the player file is missing,
+  cannot start within 8 seconds or hits a fatal error, the standard Cloudflare iframe replaces
+  it. `vslPlayer: "standard"` turns it off. `prefers-reduced-motion` gets no autoplay.
+  When autoplay is refused (iPhone Low Power Mode, some in-app browsers) the player shows a
+  blurred animated clip with a bouncing play button. While someone is watching and scrolls past
+  the video it shrinks into the bottom corner (`vslStickyMini`), with a close button.
+  Also in the player: a speed button (1x to 2x, `vslSpeedControl`), a full screen button (real
+  Fullscreen API where it exists; on iPhone the player is stretched over the page, following the
+  phone's orientation and never rotated, because iPhone's own full screen video brings back the native scrubber), and on
+  phones a single lighter quality via `?clientBandwidthHint` (`vslMobileQuality`, 1 = 480p):
+  Cloudflare's manifest lists 1080p first and a phone's built-in HLS starts on the first entry,
+  which made the video take seconds to begin. A second experiment, `vsl-player-2026-11`, gives
+  each visitor turbo or standard at random, independently of the hero test; `ab.js` passes the
+  choice to `initVslVideo()` through `window.boAB.config`. Watch depth is measured the same way
+  in both players (seconds actually played, `boAB.meter`).
+- **Control funnel, 6 Dec 2026 (current default).** Both split tests are switched off: `ab.js`
+  now holds one experiment, `vsl-control-2026-12`, with a single `control` variant (HTML copy +
+  turbo player), kept running only so view / play / watch depth / form_start / booked are still
+  recorded. Start the next test as a NEW experiment id. The live hero copy is unchanged (pill
+  "salaried professionals earning $100K to $300K+", W2 subhead).
+  **Apply pop-up:** the iClosed form moved out of the in-page Apply card into `#apply-modal`
+  (end of `vsl.html`, `vsl-organic.html`, `vsl1.html`). The Apply card now holds an "Apply Now"
+  button; the sticky bar (now "Apply Now"), the closing CTA and any `[data-open-apply]` open the
+  pop-up; `#apply-modal` in the URL opens it on load. `initApplyModal()` in `main.js` owns it.
+  The pop-up is hidden with `visibility`, never `display:none`, so iClosed's widget loads and
+  sizes on page load and typed answers survive close/reopen. Opening fires Clarity event
+  `apply_open` and Meta custom event `ApplyOpen`. Full screen on phones, centred panel on desktop,
+  z-index above the corner mini player. Why: Clarity (4-6 Dec) showed only ~27% of paid mobile
+  visitors scrolled to the form, and iClosed showed 514 form views -> 69 contacts -> 36 calls.
 - `assets/js/config.js` — the ONLY file a non-dev edits. All dates, numbers, links live here.
 - `assets/js/main.js` — mechanics: countdown, capacity "waitroom" meter, modal, form, calendar,
   scroll reveal, training timeline + confetti. Guards every block so page-specific code no-ops

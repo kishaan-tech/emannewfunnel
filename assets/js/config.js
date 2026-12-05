@@ -160,6 +160,32 @@ window.FUNNEL_CONFIG = {
      holds the placeholder the player area shows a labelled box. */
   vslVideoId: "7cbytlrnqp",
 
+  /* The same VSL on Cloudflare Stream. Paste the video's uid (32 letters and
+     numbers, shown under the video in the Stream dashboard) and the page plays
+     it from Cloudflare. Leave it empty and the page uses the Wistia id above. */
+  vslStreamId: "fbab27cb3bcd38882decb9ab61fd6857",
+  streamCustomerHost: "customer-8sngncx0n264or56.cloudflarestream.com",
+
+  /* How the Cloudflare VSL is played.
+       "turbo"     our own player: starts muted with a "tap for sound" overlay,
+                   no scrubbing, and a progress bar that moves fast early on
+       "standard"  Cloudflare's normal player with its usual controls
+     Only applies while vslStreamId is set. */
+  vslPlayer: "turbo",
+  /* turbo only. false = no muted autoplay, just a play button on the poster. */
+  vslAutoplayMuted: true,
+  /* turbo only. How front-loaded the progress bar is. 1 = honest. At 0.5 the
+     bar shows 50% when a quarter of the video has played. */
+  vslBarCurve: 0.5,
+  /* turbo only. Shows a small speed button (1x, 1.25x, 1.5x, 2x) while watching. */
+  vslSpeedControl: true,
+  /* turbo only. Once someone is watching and scrolls past the video, it shrinks
+     into the bottom corner and keeps playing. false = it stays where it is. */
+  vslStickyMini: true,
+  /* turbo only. Video quality on phones: 1 = 480p (starts fastest), 2.5 = 720p,
+     0 = let the phone choose (starts on 1080p, which is slow to begin). */
+  vslMobileQuality: 1,
+
   /* Where every "Book my call" button goes. The iClosed event link.
      book-call.html mounts this same URL as an inline iClosed widget. */
   bookCallUrl: "https://app.iclosed.io/e/eman/brand-operator-live-training-application-call",

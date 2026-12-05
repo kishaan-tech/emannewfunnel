@@ -400,6 +400,41 @@
   function initVslVideo() {
     var host = $("[data-vsl-video]");
     if (!host) return;
+    /* Cloudflare Stream wins when vslStreamId holds a real video uid (32 hex
+       characters). Anything else falls through to the Wistia player below, so
+       clearing vslStreamId is the whole rollback. */
+    var streamId = String(CFG.vslStreamId || "").trim();
+    var streamHost = String(CFG.streamCustomerHost || "").trim();
+    if (/^[a-f0-9]{32}$/.test(streamId) && /^customer-[a-z0-9]+\.cloudflarestream\.com$/.test(streamHost)) {
+      var standardPlayer = function () {
+        host.innerHTML =
+          '<iframe src="https://' + streamHost + '/' + streamId + '/iframe?preload=metadata"' +
+          ' title="The Brand Operator" loading="eager"' +
+          ' allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"' +
+          ' allowfullscreen></iframe>';
+      };
+      /* vslPlayer "turbo" = our own player (assets/js/vsl-player.js). If it is
+         missing, cannot start, or breaks later, the standard Cloudflare player
+         takes its place, so a visitor always has a video to press play on. */
+      var started = false;
+      var abConfig = (window.boAB && window.boAB.config) || {};
+      var playerMode = abConfig.vslPlayer || CFG.vslPlayer;   // the player split test may decide
+      if (playerMode === "turbo" && window.boVslPlayer) {
+        try {
+          started = window.boVslPlayer.mount(host, {
+            streamHost: streamHost, streamId: streamId,
+            autoplayMuted: CFG.vslAutoplayMuted !== false,
+            barCurve: CFG.vslBarCurve,
+            speedControl: CFG.vslSpeedControl !== false,
+            mobileQuality: CFG.vslMobileQuality,
+            stickyMini: CFG.vslStickyMini !== false,
+            onFail: standardPlayer
+          });
+        } catch (e) { started = false; }
+      }
+      if (!started) standardPlayer();
+      return;
+    }
     var id = String(CFG.vslVideoId || "").trim();
     if (!looksConfigured(id) || !/^[A-Za-z0-9]+$/.test(id)) {
       host.innerHTML = placeholderBox("[PLACEHOLDER: set vslVideoId in config.js]");
@@ -481,6 +516,83 @@
     new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) { show(!entry.isIntersecting); });
     }, { threshold: 0 }).observe(heroBtn);
+  }
+
+  /* VSL pages: an "Apply Now" button that follows the visitor down the page
+     and opens the application pop-up. It appears once they have started
+     scrolling and steps aside while the in-page Apply section is on screen,
+     where the same button is already in view. */
+  function initStickyBook() {
+    var bar = $("[data-sticky-book]");
+    var title = document.getElementById("apply-title");
+    if (!bar || !title) return;
+    var target = title.closest("section") || title;
+    var shown = null, queued = false;
+
+    function update() {
+      queued = false;
+      var r = target.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      var calendarOnScreen = r.top < vh - 120 && r.bottom > 120;
+      var on = (window.pageYOffset || 0) > 160 && !calendarOnScreen;
+      if (on === shown) return;
+      shown = on;
+      bar.classList.toggle("is-visible", on);
+      bar.setAttribute("aria-hidden", on ? "false" : "true");
+      document.body.classList.toggle("has-sticky-cta", on);
+    }
+    function queue() {
+      if (queued) return;
+      queued = true;
+      (window.requestAnimationFrame || setTimeout)(update);
+    }
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    update();
+  }
+
+  /* VSL pages: the "Apply Now" pop-up that holds the iClosed form.
+     The pop-up is never display:none, only hidden, so iClosed's widget loads
+     and sizes itself on page load; opening it is instant and anything already
+     typed survives a close and reopen. Every [data-open-apply] opens it;
+     the close button, the backdrop and Escape close it. */
+  function initApplyModal() {
+    var modal = $("[data-apply-modal]");
+    if (!modal) return;
+    var panel = modal.querySelector(".apply-modal__panel");
+    var closeBtn = modal.querySelector(".apply-modal__close");
+    var lastFocus = null, isOpen = false;
+
+    function setOpen(on, trigger) {
+      if (on === isOpen) return;
+      isOpen = on;
+      modal.classList.toggle("is-open", on);
+      modal.setAttribute("aria-hidden", on ? "false" : "true");
+      document.documentElement.classList.toggle("apply-lock", on);
+      /* body.modal-open is what pulls the sticky button out of the way. */
+      document.body.classList.toggle("modal-open", on);
+      if (on) {
+        lastFocus = trigger || document.activeElement;
+        if (panel) panel.scrollTop = 0;
+        try { closeBtn && closeBtn.focus({ preventScroll: true }); } catch (e) {}
+        try { if (typeof window.clarity === "function") window.clarity("event", "apply_open"); } catch (e) {}
+        try { if (typeof window.fbq === "function") window.fbq("trackCustom", "ApplyOpen"); } catch (e) {}
+      } else if (lastFocus && lastFocus.focus) {
+        try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+      }
+    }
+
+    document.addEventListener("click", function (e) {
+      var opener = e.target.closest && e.target.closest("[data-open-apply]");
+      if (opener) { e.preventDefault(); setOpen(true, opener); return; }
+      var closer = e.target.closest && e.target.closest("[data-close-apply]");
+      if (closer && modal.contains(closer)) { e.preventDefault(); setOpen(false); }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (isOpen && (e.key === "Escape" || e.key === "Esc")) setOpen(false);
+    });
+    /* A link to #apply-modal (for example from an ad or an email) opens it. */
+    if (location.hash === "#apply-modal" || location.hash === "#apply") setOpen(true);
   }
 
   function initBookingEmbed() {
@@ -2221,7 +2333,9 @@
     initVslVideo();
     initReplayTeaser();
     initBookingEmbed();
+    initApplyModal();
     initStickyCta();
+    initStickyBook();
     initProgress();
     initThankYouName();
     initThankYouLinks();

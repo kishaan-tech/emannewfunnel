@@ -59,6 +59,7 @@
   <script src="assets/js/ab.js"></script>
 
   <title>Apply now &middot; The Brand Operator</title>
+  <!-- /vsl runs the 50/50 page test vsl-page-2026-12 (assets/js/ab.js): "current" = the page live at 2808fb1, "new" = the 2026-12-05 version (Apply Now under the video, calendar embedded as before). -->
   <meta name="robots" content="noindex" />
 
   <!-- Placed before the stylesheet on purpose: it hides the page until
@@ -114,16 +115,26 @@
 
         <!-- Filled by initVslVideo() from CFG.vslVideoId. Until that holds a
              real Wistia id this stays a labelled placeholder box. -->
-        <div class="video-embed vsl-frame reveal" data-vsl-video></div>
+        <div class="video-embed vsl-frame reveal" data-vsl-video data-vsl-source="stream"></div>
+
+        <!-- Right under the video so it is on screen at first load on a phone.
+             It scrolls down to the calendar in the Apply card (initApplyInline()
+             in main.js). Hidden on the test's "current" side, like the live page. -->
+        <div class="hero-apply" data-hero-apply>
+          <button class="btn btn--fx apply-open" type="button" data-open-apply aria-controls="apply-form">
+            <span class="btn-label">Apply Now</span>
+            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
     <!-- APPLY: the iClosed calendar                                         -->
     <!-- =================================================================== -->
-    <section aria-labelledby="apply-title" style="padding-top:0">
+    <section id="apply" aria-labelledby="apply-title" style="padding-top:0">
       <div class="container">
-        <div class="card apply-card reveal">
+        <div class="card apply-card apply-card--inline reveal" data-apply-inline>
           <h2 id="apply-title">
             <!-- PLACEHOLDER -->Apply Now to <span class="hl">Acquire Your Brand</span>
           </h2>
@@ -131,13 +142,12 @@
             <!-- PLACEHOLDER -->We will walk you through your exact path to acquiring a brand from A to Z
             and tell you honestly whether this is the right fit for you.
           </p>
-          <!-- The iClosed form lives in the pop-up (#apply-modal at the end of
-               the page). Every "Apply Now" button opens it. -->
-          <button class="btn btn--fx apply-open" type="button" data-open-apply
-                  aria-haspopup="dialog" aria-controls="apply-modal">
-            <span class="btn-label">Apply Now</span>
-            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-          </button>
+
+          <!-- Same hook as book-call.html, but its own iClosed event: the calendar
+               is mounted with the page, as on the original /vsl. -->
+          <div class="booking-embed booking-embed--bare" id="apply-form" hidden
+               data-booking-embed-lazy="vslBookCallUrl"
+               data-booking-title="The Brand Operator Strategy Call"></div>
         </div>
       </div>
     </section>
@@ -376,7 +386,7 @@
             On the call we'll talk through your acquisition goals, the capital you have available
             and the role you want to play in the business.
           </p>
-          <a class="btn btn--fx" href="#apply-modal" data-open-apply>
+          <a class="btn btn--fx" href="#apply" data-open-apply>
             <span class="btn-label"><!-- PLACEHOLDER -->Apply now</span>
             <span class="btn-arrow btn-arrow--up" aria-hidden="true">&uarr;</span>
           </a>
@@ -417,36 +427,14 @@
     </div>
   </footer>
 
-  <!-- Sticky "Apply Now" button (opens the pop-up). Shows once the visitor has started scrolling
+  <!-- Sticky "Apply Now" button (scrolls up to the Apply card and opens the form). Shows once the visitor has started scrolling
        and hides while the calendar itself is on screen. initStickyBook() in
        main.js owns the toggle. -->
   <div class="sticky-cta sticky-cta--vsl" data-sticky-book aria-hidden="true">
-    <a class="btn btn--block btn--fx" href="#apply-modal" data-open-apply>
+    <a class="btn btn--block btn--fx" href="#apply" data-open-apply>
       <span class="btn-label">Apply Now</span>
       <span class="btn-arrow" aria-hidden="true">&rarr;</span>
     </a>
-  </div>
-
-  <!-- =================================================================== -->
-  <!-- APPLY POP-UP: the iClosed form. It stays in the page (only hidden,   -->
-  <!-- never display:none) so the widget loads and sizes itself before the  -->
-  <!-- visitor opens it. initApplyModal() in main.js opens and closes it.   -->
-  <!-- =================================================================== -->
-  <div class="apply-modal" id="apply-modal" data-apply-modal
-       role="dialog" aria-modal="true" aria-labelledby="apply-modal-title" aria-hidden="true">
-    <div class="apply-modal__backdrop" data-close-apply></div>
-    <div class="apply-modal__panel" role="document">
-      <button class="apply-modal__close" type="button" data-close-apply aria-label="Close">&times;</button>
-      <h2 id="apply-modal-title" class="apply-modal__title">
-        Apply Now to <span class="hl">Acquire Your Brand</span>
-      </h2>
-      <p class="ink-soft apply-modal__sub">Takes about a minute. Then pick a time for your call.</p>
-      <!-- Same hook as book-call.html, but its own iClosed event:
-           initBookingEmbed() mounts the widget from CFG.vslBookCallUrl. -->
-      <div class="booking-embed booking-embed--bare"
-           data-booking-embed="vslBookCallUrl"
-           data-booking-title="The Brand Operator Strategy Call"></div>
-    </div>
   </div>
 
   <script src="assets/js/config.js"></script>

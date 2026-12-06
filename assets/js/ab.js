@@ -80,10 +80,29 @@
      To start a split test, add an experiment with a NEW id; never reuse this
      one for different copy. The old ids were vsl-avatar-2026-11 and
      vsl-player-2026-11. */
+  /* PAGE TEST (6 Dec 2026): 50/50 on /vsl between the page that was live
+     (commit 2808fb1: Wistia video, calendar loaded under the video, no sticky
+     button) and the new one (Cloudflare turbo player, an Apply Now button that
+     loads the form in the page on click, sticky Apply Now button). One page,
+     two layouts: main.js reads vslSource, applyMode and stickyApply from the
+     variant. Judge it on form_start and booked per visitor. Preview either
+     side with /vsl?ab=current or /vsl?ab=new (not counted). The control-only
+     experiment below is off while this runs. */
   var EXPERIMENTS = [
     {
+      id: "vsl-page-2026-12",
+      status: "running",
+      pages: ["/vsl"],
+      control: "current",
+      split: { current: 50, "new": 50 },
+      variants: {
+        "current": { config: { vslSource: "wistia", applyMode: "calendar", stickyApply: false } },
+        "new":     { config: { vslPlayer: "turbo", applyMode: "button", stickyApply: true } }
+      }
+    },
+    {
       id: "vsl-control-2026-12",
-      status: "running",                   // "running" | "off"
+      status: "off",                       // "running" | "off"
       pages: ["/vsl", "/vsl-organic"],
       control: "control",
       split: { control: 1 },
@@ -221,6 +240,12 @@
     active.push({ exp: exp, variantId: variantId, changes: changes });
     for (var key in changes) if (has(changes, key)) hideKeys.push(key);
   }
+
+  /* The page test's "new" side gets tighter hero spacing so the Apply Now
+     button under the video is on screen at first load on a phone. Set here,
+     in <head>, so the layout never jumps. The "current" side keeps the live
+     page's spacing. */
+  if (overrides.applyMode !== "calendar") document.documentElement.classList.add("ab-apply-button");
 
   /* Hide only the elements about to change, so the general copy never flashes.
      The failsafe shows them again if apply() somehow never runs. */

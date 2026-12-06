@@ -2057,3 +2057,21 @@ html.apply-lock .vp--mini { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .apply-modal, .apply-modal__panel { transition: none; }
 }
+
+
+/* Apply card on /vsl: the calendar host stays hidden until main.js mounts it. */
+.apply-card--inline .booking-embed[hidden] { display: none; }
+#apply { scroll-margin-top: 12px; }
+
+/* Apply Now right under the VSL (page test "new" side); it scrolls to the
+   calendar. Hidden on the "current" side, which matches the original page. */
+.hero-apply { margin-top: var(--sp-3, 20px); display: flex; justify-content: center; }
+.hero-apply .apply-open { margin-top: 0; }
+@media (max-width: 719px) { .hero-apply .apply-open { width: 100%; justify-content: center; } }
+html.apply-opened .hero-apply { display: none; }
+@media (max-width: 719px) {
+  html.ab-apply-button .hero h1 { margin-bottom: var(--sp-2); }
+  html.ab-apply-button .hero .subhead { margin-bottom: 12px; }
+  html.ab-apply-button .hero-apply { margin-top: 12px; }
+  html.ab-apply-button .hero-apply .apply-open { padding-top: 12px; padding-bottom: 12px; }
+}

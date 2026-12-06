@@ -405,6 +405,12 @@
        clearing vslStreamId is the whole rollback. */
     var streamId = String(CFG.vslStreamId || "").trim();
     var streamHost = String(CFG.streamCustomerHost || "").trim();
+    /* The page split test can ask for the Wistia video (what the live page had). */
+    var abConf = (window.boAB && window.boAB.config) || {};
+    if (abConf.vslSource === "wistia") streamId = "";
+    /* Only pages that opt in (data-vsl-source="stream", paid /vsl) play the
+       Cloudflare video. Organic and every other page keep the Wistia VSL. */
+    if (host.getAttribute("data-vsl-source") !== "stream") streamId = "";
     if (/^[a-f0-9]{32}$/.test(streamId) && /^customer-[a-z0-9]+\.cloudflarestream\.com$/.test(streamHost)) {
       var standardPlayer = function () {
         host.innerHTML =
@@ -526,6 +532,8 @@
     var bar = $("[data-sticky-book]");
     var title = document.getElementById("apply-title");
     if (!bar || !title) return;
+    var abConf = (window.boAB && window.boAB.config) || {};
+    if (abConf.stickyApply === false) { bar.parentNode.removeChild(bar); return; }
     var target = title.closest("section") || title;
     var shown = null, queued = false;
 
@@ -598,6 +606,49 @@
   function initBookingEmbed() {
     var host = $("[data-booking-embed]");
     if (!host) return;
+    mountBookingEmbed(host);
+  }
+
+  /* VSL pages without the pop-up. The iClosed calendar is embedded in the
+     Apply card and loads with the page, exactly as on the original /vsl.
+     The page split test (assets/js/ab.js) decides the rest:
+       applyMode "calendar"  the original page: no button under the video
+       anything else         an "Apply Now" button under the video (on screen
+                             at first load on a phone) that scrolls down to
+                             the calendar, as do the sticky and closing buttons
+     A link to #apply scrolls to the calendar on arrival. */
+  function initApplyInline() {
+    var card = $("[data-apply-inline]");
+    if (!card) return;
+    var section = card.closest("section") || card;
+    var host = card.querySelector("[data-booking-embed-lazy]");
+    if (host) {
+      host.hidden = false;
+      host.setAttribute("data-booking-embed", host.getAttribute("data-booking-embed-lazy"));
+      host.removeAttribute("data-booking-embed-lazy");
+      mountBookingEmbed(host);
+    }
+    var abConf = (window.boAB && window.boAB.config) || {};
+    if (abConf.applyMode === "calendar") {
+      document.documentElement.classList.add("apply-opened");   // hides the button under the video
+      return;
+    }
+    function toCalendar() {
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      section.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
+    document.addEventListener("click", function (e) {
+      var opener = e.target.closest && e.target.closest("[data-open-apply]");
+      if (!opener) return;
+      e.preventDefault();
+      toCalendar();
+      try { if (typeof window.clarity === "function") window.clarity("event", "apply_click"); } catch (e2) {}
+      try { if (typeof window.fbq === "function") window.fbq("trackCustom", "ApplyClick"); } catch (e2) {}
+    });
+    if (location.hash === "#apply" || location.hash === "#apply-modal") toCalendar();
+  }
+
+  function mountBookingEmbed(host) {
     // The attribute's VALUE names a config key, same convention as data-countdown.
     // Empty means bookCallUrl, so /book-call's markup works untouched.
     var key = host.getAttribute("data-booking-embed") || "bookCallUrl";
@@ -2334,6 +2385,7 @@
     initReplayTeaser();
     initBookingEmbed();
     initApplyModal();
+    initApplyInline();
     initStickyCta();
     initStickyBook();
     initProgress();

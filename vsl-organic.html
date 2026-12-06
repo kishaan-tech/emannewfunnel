@@ -55,10 +55,6 @@
     data-callix-id="j579bschypaq5s292bd6k36y5n8h0r1y"
     async
   ></script>
-  <!-- Native split tests. Synchronous on purpose: it has to pick the visitor's
-       variant before the hero paints. See the header of assets/js/ab.js. -->
-  <script src="assets/js/ab.js"></script>
-
   <title>Apply now &middot; The Brand Operator</title>
   <meta name="robots" content="noindex" />
 
@@ -77,8 +73,6 @@
   <script async src="https://app.humblytics.com/hmbl.min.js?id=[PLACEHOLDER_HUMBLYTICS_ID]"></script>
   <!-- End Humblytics Tracking Code -->
 
-  <!-- The VSL comes from here; opening the connection early shortens its start. -->
-  <link rel="preconnect" href="https://customer-8sngncx0n264or56.cloudflarestream.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
@@ -100,18 +94,16 @@
         <!-- Client-supplied copy (Option 2A). The eyebrow reuses the hero pill. -->
         <span class="pill pill--breathe reveal">
           <span class="dot" aria-hidden="true"></span>
-          <span class="pill-text" data-ab="pill">For salaried professionals earning $100K to $300K+</span>
+          <span class="pill-text">For salaried professionals earning $100K to $300K+</span>
         </span>
-        <h1 id="vsl-title" class="reveal" data-ab="headline">
+        <h1 id="vsl-title" class="reveal">
           Buy An <span class="hl">Established Amazon Business</span> With Existing Customers,
           Proven Cash Flow, And Verified Operating History
         </h1>
-        <p class="subhead reveal" data-ab="subhead">
+        <p class="subhead reveal">
           How busy W2 professionals deploy idle capital into cash-flowing online assets that pay
           out every two weeks, without starting from scratch or taking on a second job.
         </p>
-        <!-- Swaps in the split-test copy (assets/js/ab.js) as soon as the hero is parsed. -->
-        <script>window.boAB && window.boAB.apply();</script>
 
         <!-- Filled by initVslVideo() from CFG.vslVideoId. Until that holds a
              real Wistia id this stays a labelled placeholder box. -->
@@ -132,13 +124,12 @@
             <!-- PLACEHOLDER -->We will walk you through your exact path to acquiring a brand from A to Z
             and tell you honestly whether this is the right fit for you.
           </p>
-          <!-- The iClosed form lives in the pop-up (#apply-modal at the end of
-               the page). Every "Apply Now" button opens it. -->
-          <button class="btn btn--fx apply-open" type="button" data-open-apply
-                  aria-haspopup="dialog" aria-controls="apply-modal">
-            <span class="btn-label">Apply Now</span>
-            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-          </button>
+
+          <!-- Same hook as book-call.html, but its own iClosed event:
+               initBookingEmbed() mounts the widget from CFG.vslBookCallUrl. -->
+          <div class="booking-embed booking-embed--bare"
+               data-booking-embed="vslBookCallUrl"
+               data-booking-title="The Brand Operator Strategy Call"></div>
         </div>
       </div>
     </section>
@@ -377,7 +368,7 @@
             On the call we'll talk through your acquisition goals, the capital you have available
             and the role you want to play in the business.
           </p>
-          <a class="btn btn--fx" href="#apply-modal" data-open-apply>
+          <a class="btn btn--fx" href="#apply-title">
             <span class="btn-label"><!-- PLACEHOLDER -->Apply now</span>
             <span class="btn-arrow btn-arrow--up" aria-hidden="true">&uarr;</span>
           </a>
@@ -418,40 +409,7 @@
     </div>
   </footer>
 
-  <!-- Sticky "Apply Now" button (opens the pop-up). Shows once the visitor has started scrolling
-       and hides while the calendar itself is on screen. initStickyBook() in
-       main.js owns the toggle. -->
-  <div class="sticky-cta sticky-cta--vsl" data-sticky-book aria-hidden="true">
-    <a class="btn btn--block btn--fx" href="#apply-modal" data-open-apply>
-      <span class="btn-label">Apply Now</span>
-      <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-    </a>
-  </div>
-
-  <!-- =================================================================== -->
-  <!-- APPLY POP-UP: the iClosed form. It stays in the page (only hidden,   -->
-  <!-- never display:none) so the widget loads and sizes itself before the  -->
-  <!-- visitor opens it. initApplyModal() in main.js opens and closes it.   -->
-  <!-- =================================================================== -->
-  <div class="apply-modal" id="apply-modal" data-apply-modal
-       role="dialog" aria-modal="true" aria-labelledby="apply-modal-title" aria-hidden="true">
-    <div class="apply-modal__backdrop" data-close-apply></div>
-    <div class="apply-modal__panel" role="document">
-      <button class="apply-modal__close" type="button" data-close-apply aria-label="Close">&times;</button>
-      <h2 id="apply-modal-title" class="apply-modal__title">
-        Apply Now to <span class="hl">Acquire Your Brand</span>
-      </h2>
-      <p class="ink-soft apply-modal__sub">Takes about a minute. Then pick a time for your call.</p>
-      <!-- Same hook as book-call.html, but its own iClosed event:
-           initBookingEmbed() mounts the widget from CFG.vslBookCallUrl. -->
-      <div class="booking-embed booking-embed--bare"
-           data-booking-embed="vslBookCallUrl"
-           data-booking-title="The Brand Operator Strategy Call"></div>
-    </div>
-  </div>
-
   <script src="assets/js/config.js"></script>
-  <script src="assets/js/vsl-player.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>

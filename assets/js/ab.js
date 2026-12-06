@@ -382,7 +382,7 @@
      booking is what ties a lead to the hero they saw. */
   function recordBooking() {
     if (window.boToOrganic) return;   // organic forward: the next page counts it
-    var email = param("iclosedEmail") || param("iclosed_email") || param("invitee_email") || param("email") || "";
+    var email = window.boLeadEmail || param("iclosedEmail") || param("iclosed_email") || param("invitee_email") || param("email") || "";
     email = email.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) email = "";
     var extra = { lead_email: email };

@@ -21,6 +21,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- iClosed can put the lead's email, name and phone on this URL. Take them
+       off before any tracker below reads the address; ab.js gets the email from
+       window.boLeadEmail. -->
+  <script>
+  (function () {
+    if (window.boToOrganic) return;   // organic forward: the next page does this
+    try {
+      var url = new URL(location.href), drop = [];
+      url.searchParams.forEach(function (v, k) {
+        if (/^(iclosed.*|invitee_.*|e-?mail|phone|name|first_?name|last_?name|full_?name)$/i.test(k)) drop.push(k);
+      });
+      if (!drop.length) return;
+      window.boLeadEmail = url.searchParams.get('iclosedEmail') || url.searchParams.get('iclosed_email') ||
+        url.searchParams.get('invitee_email') || url.searchParams.get('email') || '';
+      drop.forEach(function (k) { url.searchParams.delete(k); });
+      history.replaceState(history.state, '', url.href);
+    } catch (e) {}
+  })();
+  </script>
+
   <!-- Trakyo -->
   <script src="assets/js/trakyo-params.js"></script>
   <script src="https://go.thebrandoperator.com/api/js/latest.js"></script>

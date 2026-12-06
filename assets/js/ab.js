@@ -385,10 +385,49 @@
     var email = param("iclosedEmail") || param("iclosed_email") || param("invitee_email") || param("email") || "";
     email = email.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) email = "";
-    track("booked", { lead_email: email });
+    var extra = { lead_email: email };
+
+    /* This page cannot always read what /vsl saved (a different browser, or
+       storage walled off from the calendar's frame). So the assignment also
+       travels on the booking URL (see bookingParams) and, when iClosed forwards
+       it to this page, it wins over storage. */
+    var x = param("bo_exp"), v = param("bo_v"), id = param("bo_vid");
+    var known = false;
+    for (var i = 0; i < EXPERIMENTS.length; i++) {
+      var exp = EXPERIMENTS[i];
+      if (exp.id === x && has(exp.variants, v) && id && id.length >= 8 && id.length <= 64) {
+        assigned[exp.id] = { v: v, g: "none", p: "/vsl" };
+        cachedVid = id;
+      }
+      if (assigned[exp.id]) known = true;
+    }
+    if (known) { track("booked", extra); return; }
+
+    /* Neither storage nor URL: still count the booking, as "unknown", so it can
+       be matched by email. Only with iClosed's email on the URL, so a visit
+       from a reminder link is not counted. */
+    if (!email) return;
+    var where = window.top !== window.self ? "confirm-in-frame" : "confirm-no-storage";
+    for (var j = 0; j < EXPERIMENTS.length; j++) {
+      if (EXPERIMENTS[j].status !== "running") continue;
+      assigned[EXPERIMENTS[j].id] = { v: "unknown", g: "none", p: where };
+      send(EXPERIMENTS[j], "booked", extra);
+    }
   }
 
-  window.boAB = { apply: apply, track: track, meter: meter, config: overrides, assignments: assigned };
+  /* Added to the iClosed embed URL by main.js, so every booking carries which
+     page version the visitor saw. */
+  function bookingParams() {
+    if (!canTrack) return null;
+    for (var i = 0; i < active.length; i++) {
+      if (active[i].exp.status === "running") {
+        return { bo_exp: active[i].exp.id, bo_v: active[i].variantId, bo_vid: visitorId() };
+      }
+    }
+    return null;
+  }
+
+  window.boAB = { apply: apply, bookingParams: bookingParams, track: track, meter: meter, config: overrides, assignments: assigned };
 
   if (CONFIRM_PAGES.indexOf(here) !== -1) recordBooking();
   if (active.length) {

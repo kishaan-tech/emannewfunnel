@@ -667,7 +667,17 @@
     widget.className = "iclosed-widget";
     // trakyo_id and the ad params ride along on the event URL, so iClosed's
     // form receives them too.
-    widget.setAttribute("data-url", carryParams(url));
+    // The split-test assignment rides along too (see bookingParams in ab.js).
+    var embedUrl = carryParams(url);
+    try {
+      var ab = window.boAB && window.boAB.bookingParams && window.boAB.bookingParams();
+      if (ab) {
+        var tagged = new URL(embedUrl);
+        Object.keys(ab).forEach(function (k) { tagged.searchParams.set(k, ab[k]); });
+        embedUrl = tagged.href;
+      }
+    } catch (err) { /* the calendar must load regardless */ }
+    widget.setAttribute("data-url", embedUrl);
     widget.title = host.getAttribute("data-booking-title") || "Choose a time for your call";
     widget.style.width = "100%";
     widget.style.height = "100%";

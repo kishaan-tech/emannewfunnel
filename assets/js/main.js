@@ -434,6 +434,8 @@
             speedControl: CFG.vslSpeedControl !== false,
             mobileQuality: CFG.vslMobileQuality,
             stickyMini: CFG.vslStickyMini !== false,
+            /* The small player waits until the visitor is past the booking form. */
+            miniAfter: document.getElementById("apply"),
             onFail: standardPlayer
           });
         } catch (e) { started = false; }

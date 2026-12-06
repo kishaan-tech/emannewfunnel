@@ -112,12 +112,18 @@
        it away until the video has been scrolled back into view. */
     var miniClose = host.querySelector(".vp-mini-close");
     var hostInView = true, miniDismissed = false;
+    /* opts.miniAfter: an element (on /vsl the Apply section with the booking
+       form) the visitor has to scroll past before the small player shows, so
+       it never sits over the form. Scrolling back up to it puts the small
+       player away again. Without it the small player shows as soon as the
+       video leaves the screen. */
+    var miniAfter = opts.miniAfter || null, pastMiniAfter = !miniAfter;
     function setMini(on) {
       root.classList.toggle("vp--mini", on);
       miniClose.hidden = !on;
     }
     function updateMini() {
-      var want = opts.stickyMini !== false && !hostInView && !miniDismissed &&
+      var want = opts.stickyMini !== false && !hostInView && pastMiniAfter && !miniDismissed &&
                  state === "watching" && !video.ended && !isFull() &&
                  (!video.paused || root.classList.contains("vp--mini"));
       setMini(want);
@@ -133,6 +139,14 @@
         if (hostInView) miniDismissed = false;
         updateMini();
       }, { threshold: 0.2 }).observe(host);
+      if (miniAfter) {
+        new IntersectionObserver(function (entries) {
+          var e = entries[entries.length - 1];
+          /* Past it = it has left the screen through the top. */
+          pastMiniAfter = !e.isIntersecting && e.boundingClientRect.bottom <= 0;
+          updateMini();
+        }).observe(miniAfter);
+      }
     }
 
     var canNativeFs = !!(root.requestFullscreen || root.webkitRequestFullscreen);

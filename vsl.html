@@ -59,7 +59,7 @@
   <script src="assets/js/ab.js"></script>
 
   <title>Apply now &middot; The Brand Operator</title>
-  <!-- /vsl runs the 50/50 page test vsl-page-2026-12 (assets/js/ab.js): "current" = the page live at 2808fb1, "new" = the 2026-12-05 version (Apply Now under the video, calendar embedded as before). -->
+  <!-- /vsl runs the 50/50 page test vsl-page-2026-12b (assets/js/ab.js). Since 8 Dec the "new" side also has its own copy and sections (.v-new / .v-current). "current" = the page live at 2808fb1, "new" = the 2026-12-05 version (Apply Now under the video, calendar embedded as before). -->
   <meta name="robots" content="noindex" />
 
   <!-- Placed before the stylesheet on purpose: it hides the page until
@@ -83,7 +83,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=new2" />
 
   <!-- Wistia player runtime. The VSL pulls its own media module at runtime. -->
   <script src="https://fast.wistia.com/player.js" async></script>
@@ -100,15 +100,17 @@
         <!-- Client-supplied copy (Option 2A). The eyebrow reuses the hero pill. -->
         <span class="pill pill--breathe reveal">
           <span class="dot" aria-hidden="true"></span>
-          <span class="pill-text" data-ab="pill">For salaried professionals earning $100K to $300K+</span>
+          <span class="pill-text" data-ab="pill"><span class="v-current">For salaried professionals earning $100K to $300K+</span><span class="v-new">For professionals with $75K+ in capital to invest</span></span>
         </span>
         <h1 id="vsl-title" class="reveal" data-ab="headline">
           Buy An <span class="hl">Established Amazon Business</span> With Existing Customers,
           Proven Cash Flow, And Verified Operating History
         </h1>
         <p class="subhead reveal" data-ab="subhead">
-          How busy W2 professionals deploy idle capital into cash-flowing online assets that pay
-          out every two weeks, without starting from scratch or taking on a second job.
+          <span class="v-current">How busy W2 professionals deploy idle capital into cash-flowing online assets that pay
+          out every two weeks, without starting from scratch or taking on a second job.</span>
+          <span class="v-new">How to put your idle capital into a cash-flowing online asset that pays out every
+          2 weeks, without starting from scratch or taking out a bank loan.</span>
         </p>
         <!-- Swaps in the split-test copy (assets/js/ab.js) as soon as the hero is parsed. -->
         <script>window.boAB && window.boAB.apply();</script>
@@ -136,11 +138,10 @@
       <div class="container">
         <div class="card apply-card apply-card--inline reveal" data-apply-inline>
           <h2 id="apply-title">
-            <!-- PLACEHOLDER -->Apply Now to <span class="hl">Acquire Your Brand</span>
+            <span class="v-current">Apply Now to <span class="hl">Acquire Your Brand</span></span><span class="v-new">Apply for the <span class="hl">Amazon Acquisition Partnership</span></span>
           </h2>
           <p class="ink-soft" style="max-width:var(--measure); margin-inline:auto">
-            <!-- PLACEHOLDER -->We will walk you through your exact path to acquiring a brand from A to Z
-            and tell you honestly whether this is the right fit for you.
+            <span class="v-current">We will walk you through your exact path to acquiring a brand from A to Z and tell you honestly whether this is the right fit for you.</span><span class="v-new">We'll walk you through the exact path to acquiring an Amazon brand and tell you honestly whether this is the right fit for you.</span>
           </p>
 
           <!-- Same hook as book-call.html, but its own iClosed event: the calendar
@@ -164,7 +165,7 @@
     <section aria-labelledby="corporate-title">
       <div class="container">
         <div class="section-head reveal">
-          <h2 id="corporate-title">W-2 workers just like you who <span class="hl">successfully acquired Amazon businesses</span></h2>
+          <h2 id="corporate-title"><span class="v-current">W-2 workers just like you who <span class="hl">successfully acquired Amazon businesses</span></span><span class="v-new">Busy professionals who now <span class="hl">own Amazon businesses</span></span></h2>
         </div>
 
         <div class="person-grid">
@@ -187,6 +188,80 @@
               <p>Rob works as a product manager at a tech startup. He started on Amazon from scratch, then bought an existing brand with Eman's help.</p>
             </div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW VARIANT ONLY (.v-new). Pros and cons are the ones in the ad scripts (personas 1A and 1B). -->
+    <section class="v-new" aria-labelledby="vs-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 id="vs-title">Buying a boring business <span class="hl">vs buying an Amazon brand</span></h2>
+        </div>
+        <div class="vs-grid reveal">
+          <div class="vs-card vs-card--local">
+            <h3>A "boring" business</h3>
+            <p class="vs-eg">Laundromat, car wash, cleaning company, HVAC, franchise</p>
+            <ul>
+              <li>Staff to hire and manage</li>
+              <li>A lease with your name on it</li>
+              <li>Tied to one location</li>
+              <li>Equipment that breaks</li>
+              <li>Often a loan with your house behind it</li>
+              <li>Numbers put together by the person selling it</li>
+              <li>A second job in disguise</li>
+            </ul>
+          </div>
+          <div class="vs-card vs-card--amazon">
+            <h3>An Amazon brand</h3>
+            <p class="vs-eg">Digital real estate that's already selling</p>
+            <ul>
+              <li>No staff on a shop floor</li>
+              <li>No lease and no storefront</li>
+              <li>Run it remotely from a laptop</li>
+              <li>Amazon's warehouses store and ship the orders</li>
+              <li>Seller financing instead of a bank, where the seller agrees</li>
+              <li>Sales, fees and payouts recorded by Amazon, checked before you pay</li>
+              <li>Customers and reviews on day one, paid out every 14 days</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="v-new" aria-labelledby="eman-title">
+      <div class="container">
+        <div class="card eman-card reveal">
+          <img class="eman-photo" src="assets/img/eman-speaking.jpg" width="800" height="1000" loading="lazy" decoding="async" alt="Eman speaking into a microphone at a live event." />
+          <div>
+            <h2 id="eman-title">Meet <span class="hl">Eman</span></h2>
+            <p>I sold real estate before I ever sold on Amazon, and I knew I couldn't keep trading my time for money.</p>
+            <p>I started on Amazon in 2018, building a brand from scratch, and later moved on to buying businesses that were already selling. Since then I've generated over $20 million in Amazon sales.</p>
+            <ul class="eman-facts">
+              <li><strong>My first purchase:</strong> $190,000 in 2022, for a brand making about $6,000 a month in profit. In July 2026 it made $59,767 in profit in a single month.</li>
+              <li><strong>My biggest loss:</strong> over $200,000 when search demand collapsed. I know what a bad deal looks like.</li>
+            </ul>
+            <p>I still run brands myself and I still do school drop-off, so I know what a business that fits around your life looks like.</p>
+            <p><strong>That's why I built the Amazon Acquisition Partnership.</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="v-new" aria-labelledby="aap-title">
+      <div class="container">
+        <div class="aap reveal">
+          <p class="aap-kicker">Not a course</p>
+          <h2 id="aap-title" class="aap-title">The Amazon Acquisition Partnership</h2>
+          <p class="aap-lead">My team and I sit on your side of the deal, from the first shortlist to the day we hand the brand over.</p>
+          <ol class="aap-steps">
+            <li><strong>Set your buying criteria.</strong> Your budget, the cash you want to protect and the time you want to put in.</li>
+            <li><strong>Shortlist and check.</strong> We screen brands that fit, then I go through the seller's live Amazon account with you.</li>
+            <li><strong>Negotiate and structure.</strong> We work the price and terms, with seller financing where the seller agrees. The money goes through escrow.</li>
+            <li><strong>Take over with us.</strong> My team runs the business for you for the first 30 days after you close, shows you how to run and scale it, then hands you the SOPs.</li>
+          </ol>
+          <p class="aap-own">You own 100% of it: the company, the trademark and the seller account.</p>
+          <a class="aap-btn" href="#apply" data-open-apply>Apply for the Partnership</a>
         </div>
       </div>
     </section>
@@ -267,7 +342,7 @@
           </figcaption>
         </figure>
 
-        <div class="card op-story reveal">
+        <div class="v-current"><div class="card op-story reveal">
           <img class="op-product" src="assets/img/proof/mvrk-product.jpg" width="900" height="900" loading="lazy" decoding="async" alt="MVRK chest pack, a black harness-style pouch holding a phone." />
           <div>
             <h3>What I changed after buying it</h3>
@@ -275,6 +350,20 @@
               I kept the product in stock, cut back on expensive air freight and fixed ads
               that kept running out of budget.
             </p>
+          </div>
+        </div></div>
+        <div class="v-new">
+          <div class="card mvrk-more reveal">
+            <h3>How the deal was paid for</h3>
+            <p>MVRK was bought in 2022 for $190,000 with an investor partner. $100,000 was paid at closing and the seller was paid the rest twelve months later. That's seller financing, and not every seller will agree to it.</p>
+            <h3>What was broken, and what I did</h3>
+            <ul class="fix-list">
+              <li><strong>It kept running out of stock,</strong> so I kept the product in stock.</li>
+              <li><strong>The old owner was air-shipping inventory,</strong> so I cut back on expensive air freight.</li>
+              <li><strong>The ads ran out of budget by midday,</strong> so I fixed the budgets that kept running dry.</li>
+              <li><strong>The range was narrow,</strong> so I added sizes and colours.</li>
+            </ul>
+            <img class="op-product" src="assets/img/proof/mvrk-product.jpg" width="900" height="900" loading="lazy" decoding="async" alt="MVRK chest pack, a black harness-style pouch holding a phone." />
           </div>
         </div>
       </div>
@@ -318,7 +407,7 @@
           </article>
         </div>
 
-        <p class="ink-soft results-disclaimer">
+        <p class="ink-soft results-disclaimer v-current">
           We wrote these captions, and they aren't quotes from the people shown. Everyone here is at a
           different stage, and not all of them are students or have completed a purchase. These
           experiences aren't typical, and no result is guaranteed.
@@ -368,11 +457,29 @@
           </figure>
         </div>
 
-        <p class="ink-soft results-disclaimer">
+        <p class="ink-soft results-disclaimer v-current">
           These two built their own Amazon brands and worked with Eman to grow them, so these videos
           aren't acquisition stories. Dollar figures are revenue, taken from each interview, and they
           aren't profit. These results aren't typical, and nothing here is guaranteed.
         </p>
+      </div>
+    </section>
+
+    <section class="v-new" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 id="faq-title">Questions <span class="hl">people ask</span></h2>
+        </div>
+        <div class="faq-list reveal">
+          <details class="card faq-item"><summary>What is the Amazon Acquisition Partnership?</summary><p>My team and I partner with you to buy an Amazon brand that's already selling. We shortlist, check, negotiate and structure the deal with you, then run the business for you for the first 30 days after you close. It isn't a course.</p></details>
+          <details class="card faq-item"><summary>How much capital do I need?</summary><p>$75,000 or more in liquid capital to put toward a business. The five brands shown above were bought for $135,000 to $227,444, with investment partners. Some sellers will carry part of the price and some won't.</p></details>
+          <details class="card faq-item"><summary>Do I need Amazon experience?</summary><p>No. We go through the process with you step by step, and after you close my team runs the business for you for the first 30 days, then hands over the SOPs.</p></details>
+          <details class="card faq-item"><summary>How much of my time will it take?</summary><p>Running a brand still takes work. We run it for the first 30 days after you close, and before you bid, you choose whether you'll run it yourself or have our agency run it after that for a monthly fee.</p></details>
+          <details class="card faq-item"><summary>How do I know the numbers are real?</summary><p>Sales, Amazon fees, ad spend and payouts come straight from Amazon, and we check them on the seller's live account. Costs such as stock and suppliers are checked separately before you pay.</p></details>
+          <details class="card faq-item"><summary>Where does the purchase money go?</summary><p>Through escrow. It never comes to me.</p></details>
+          <details class="card faq-item"><summary>Who owns the business?</summary><p>You do, 100%: your company, your trademark and your seller account.</p></details>
+          <details class="card faq-item"><summary>Can I lose money?</summary><p>Yes. Buying any business carries risk, and I've lost over $200,000 on one myself. That's why every brand gets checked before you pay.</p></details>
+        </div>
       </div>
     </section>
 

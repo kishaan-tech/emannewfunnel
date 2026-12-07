@@ -2075,3 +2075,79 @@ html.apply-opened .hero-apply { display: none; }
   html.ab-apply-button .hero-apply { margin-top: 12px; }
   html.ab-apply-button .hero-apply .apply-open { padding-top: 12px; padding-bottom: 12px; }
 }
+
+/* ----------------------------------------------------------------------------
+   /vsl new variant (8 Dec 2026). ab.js puts ab-apply-button on <html> for the
+   "new" side, so .v-new shows there and .v-current shows on the "current" side.
+   ---------------------------------------------------------------------------- */
+.v-new { display: none; }
+html.ab-apply-button .v-new { display: revert; }
+html.ab-apply-button .v-current { display: none; }
+
+.vs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-1); }
+.vs-card { border-radius: var(--radius-sm); padding: var(--sp-2) 11px; border: 1px solid var(--card-border); }
+.vs-card h3 { font-size: 1rem; line-height: 1.25; margin: 0 0 6px; }
+.vs-eg { font-size: 0.76rem; line-height: 1.35; margin: 0 0 var(--sp-2); opacity: 0.75; }
+.vs-card ul { list-style: none; margin: 0; padding: 0; }
+.vs-card li { position: relative; padding-left: 17px; font-size: 0.84rem; line-height: 1.35; margin-bottom: 11px; }
+.vs-card li::before { position: absolute; left: 0; font-weight: 700; }
+.vs-card--local { background: var(--ink); color: var(--canvas); }
+.vs-card--local h3 { color: var(--canvas); }
+.vs-card--local li::before { content: "\2715"; color: #F08A7E; }
+.vs-card--amazon { background: var(--card); box-shadow: var(--shadow); border: 2px solid var(--accent); }
+.vs-card--amazon li::before { content: "\2713"; color: var(--accent-strong); }
+.eman-card { display: grid; gap: var(--sp-3); grid-template-columns: minmax(0, 1fr); align-items: center; }
+.eman-photo { width: 100%; max-width: 340px; height: auto; margin-inline: auto; border-radius: var(--radius-sm); aspect-ratio: 1 / 1; object-fit: cover; object-position: center 20%; }
+.eman-facts { list-style: none; margin: var(--sp-2) 0; padding: 0; }
+.eman-facts li { padding: 10px 0; border-top: 1px solid var(--card-border); }
+
+/* Partnership block: dark card, gold type, slow shimmer and a travelling border light. */
+.aap { --gold: #E3BC62; --gold-lt: #FFF0BF; position: relative; overflow: hidden; text-align: center;
+  border-radius: var(--radius); padding: var(--sp-5) var(--sp-3); color: #F4EFE2;
+  background: radial-gradient(120% 80% at 50% 0%, #2A2210 0%, #12100A 60%); border: 1px solid rgba(227,188,98,0.45);
+  box-shadow: 0 20px 60px rgba(184,137,43,0.25); }
+.aap::before { content: ""; position: absolute; top: 0; left: -40%; width: 40%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-lt), transparent); animation: aap-sweep 3.6s linear infinite; }
+.aap-kicker { color: var(--gold); text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.75rem; font-weight: 700; margin: 0 0 10px; }
+.aap .aap-title { font-size: clamp(1.7rem, 6vw, 2.8rem); line-height: 1.12; margin: 0 0 var(--sp-2);
+  background: linear-gradient(100deg, var(--gold) 35%, var(--gold-lt) 50%, var(--gold) 65%); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: aap-shine 4.5s ease-in-out infinite; }
+.aap-lead { max-width: 46ch; margin: 0 auto var(--sp-3); }
+.aap-steps { list-style: none; counter-reset: aap; margin: 0 auto var(--sp-3); padding: 0; max-width: 560px; text-align: left; }
+.aap-steps li { counter-increment: aap; position: relative; padding: 14px 0 14px 48px; border-top: 1px solid rgba(227,188,98,0.25);
+  transition: opacity .6s ease, transform .6s ease; }
+.js-ready .aap:not(.is-visible) .aap-steps li { opacity: 0; transform: translateY(10px); }
+.aap-steps li::before { content: counter(aap); position: absolute; left: 0; top: 13px; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center; border: 1px solid var(--gold); color: var(--gold); font-weight: 700; }
+.aap-steps strong { color: var(--gold); display: block; }
+.aap-steps li:nth-child(2) { transition-delay: .15s; } .aap-steps li:nth-child(3) { transition-delay: .3s; } .aap-steps li:nth-child(4) { transition-delay: .45s; }
+.aap-own { font-weight: 700; color: var(--gold-lt); margin-bottom: var(--sp-3); }
+.aap-btn { display: inline-block; padding: 14px 28px; border-radius: var(--radius-pill); font-weight: 700; text-decoration: none;
+  color: #1B1405; background: linear-gradient(100deg, #D9AE4C, #FFE7A3, #D9AE4C); }
+@keyframes aap-sweep { to { left: 100%; } }
+@keyframes aap-shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .js-ready .aap:not(.is-visible) .aap-steps li { opacity: 1; transform: none; } }
+
+.mvrk-more { margin-top: var(--sp-2); }
+.mvrk-more h3 { margin: var(--sp-2) 0 var(--sp-1); }
+.mvrk-more h3:first-child { margin-top: 0; }
+.fix-list { list-style: none; margin: 0 0 var(--sp-3); padding: 0; }
+.fix-list li { padding: 10px 0; border-top: 1px solid var(--card-border); }
+.mvrk-more .op-product { display: block; width: 100%; max-width: 280px; height: auto; margin-inline: auto; border-radius: var(--radius-sm); }
+.faq-list { display: grid; gap: 10px; max-width: 720px; margin-inline: auto; }
+.faq-item.card { padding: 0; }
+.faq-item summary { cursor: pointer; list-style: none; padding: 16px 44px 16px 18px; font-weight: 700; position: relative; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; position: absolute; right: 18px; top: 14px; font-size: 1.3rem; color: var(--accent-strong); }
+.faq-item[open] summary::after { content: "\2212"; }
+.faq-item p { margin: 0; padding: 0 18px 18px; color: var(--ink-soft); }
+@media (min-width: 720px) {
+  .vs-grid { gap: var(--sp-3); }
+  .vs-card { padding: var(--sp-4); }
+  .vs-card h3 { font-size: 1.3rem; }
+  .vs-eg { font-size: 0.9rem; }
+  .vs-card li { font-size: 1rem; padding-left: 24px; }
+  .eman-card { grid-template-columns: 340px minmax(0, 1fr); gap: var(--sp-4); }
+  .eman-photo { aspect-ratio: 4 / 5; }
+  .aap { padding: var(--sp-6) var(--sp-5); }
+}

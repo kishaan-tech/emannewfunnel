@@ -90,7 +90,7 @@
      experiment below is off while this runs. */
   var EXPERIMENTS = [
     {
-      id: "vsl-page-2026-12",
+      id: "vsl-page-2026-12b",   // 8 Dec: new side got new copy and sections, so counts restart
       status: "running",
       pages: ["/vsl"],
       control: "current",

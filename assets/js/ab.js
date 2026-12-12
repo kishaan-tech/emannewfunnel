@@ -90,13 +90,13 @@
      experiment below is off while this runs. */
   var EXPERIMENTS = [
     {
-      id: "vsl-page-2026-12b",   // 8 Dec: new side got new copy and sections, so counts restart
+      id: "vsl-page-2026-12c",   // 13 Dec: "current" side moved to the turbo player too (Wistia removed), so counts restart
       status: "running",
       pages: ["/vsl"],
       control: "current",
       split: { current: 50, "new": 50 },
       variants: {
-        "current": { config: { vslSource: "wistia", applyMode: "calendar", stickyApply: false } },
+        "current": { config: { vslPlayer: "turbo", applyMode: "calendar", stickyApply: false } },
         "new":     { config: { vslPlayer: "turbo", applyMode: "button", stickyApply: true } }
       }
     },
@@ -409,25 +409,6 @@
         } catch (e) {}
       };
       document.head.appendChild(sdk);
-    })();
-    /* Wistia (version A): same watch-depth meter through Wistia's player API,
-       so A and B record play and watch_25/50/75/95 the same way. main.js adds
-       the <wistia-player> element after this runs, so look for it a few times. */
-    var wlooks = 0;
-    (function findWistia() {
-      var wp = video && video.querySelector("wistia-player");
-      var wid = wp && wp.getAttribute("media-id");
-      if (!wid) { if (video && ++wlooks < 20) setTimeout(findWistia, 500); return; }
-      try {
-        window._wq = window._wq || [];
-        window._wq.push({ id: wid, onReady: function (v) {
-          try {
-            var feed = meter();
-            v.bind("play", function () { track("play"); });
-            v.bind("timechange", function (t) { feed(t, v.duration()); });
-          } catch (e) {}
-        } });
-      } catch (e) {}
     })();
   }
 

@@ -699,13 +699,32 @@
     // Loaded once. Re-adding the tag on a second call would mount a second
     // calendar rather than refreshing the first.
     var SRC = "https://app.iclosed.io/assets/widget.js";
-    if (!document.querySelector('script[src="' + SRC + '"]')) {
+    function loadIclosed() {
+      if (document.querySelector('script[src="' + SRC + '"]')) return;
       var loader = document.createElement("script");
       loader.type = "text/javascript";
       loader.src = SRC;
       loader.async = true;
       document.body.appendChild(loader);
     }
+    /* Speed: on /vsl the heavy iClosed loader waits until the page has painted
+       and the video has had a head start. It starts on the first tap, scroll
+       or key press, 3 seconds after load, or when someone opens Apply,
+       whichever is first. Other pages load it straight away as before. */
+    if (!/^\/vsl(-organic)?\/?$/.test(location.pathname.replace(/\.html$/, ""))) { loadIclosed(); return; }
+    var fired = false;
+    function go() {
+      if (fired) return; fired = true;
+      ["pointerdown", "scroll", "keydown", "touchstart"].forEach(function (ev) { window.removeEventListener(ev, go, true); });
+      document.removeEventListener("click", onApplyClick, true);
+      loadIclosed();
+    }
+    function onApplyClick(e) { if (e.target.closest && e.target.closest("[data-open-apply]")) go(); }
+    ["pointerdown", "scroll", "keydown", "touchstart"].forEach(function (ev) { window.addEventListener(ev, go, { capture: true, passive: true, once: true }); });
+    document.addEventListener("click", onApplyClick, true);
+    function afterLoad() { setTimeout(go, 3000); }
+    if (document.readyState === "complete") afterLoad(); else window.addEventListener("load", afterLoad);
+    if (location.hash === "#apply" || location.hash === "#apply-modal") go();
   }
 
   /* -----------------------------------------------------------------------

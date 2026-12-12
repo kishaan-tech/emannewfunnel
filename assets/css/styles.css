@@ -135,6 +135,8 @@ a { color: var(--accent-strong); text-underline-offset: 2px; }
   letter-spacing: 0.01em;
 }
 
+.kw { color: var(--accent-strong); font-weight: 600; }
+
 .hl {
   background: var(--accent-wash);
   color: var(--accent-strong);

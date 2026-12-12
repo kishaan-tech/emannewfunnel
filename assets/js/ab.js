@@ -101,6 +101,41 @@
       }
     },
     {
+      /* HEADLINE TEST (13 Dec 2026): four hero versions supplied by Tofeeq, each
+         with its own pill, headline and subhead, shown verbatim. Drawn
+         independently of the page test above, so each version sees an equal mix
+         of the "current" and "new" page. Because the pill is replaced here, the
+         page test's own pill difference no longer applies to this traffic.
+         Preview one with /vsl?ab=v1 ... v4 (not counted). */
+      id: "vsl-hero-2026-12",
+      status: "running",
+      pages: ["/vsl"],
+      control: "v1",
+      split: { v1: 25, v2: 25, v3: 25, v4: 25 },
+      variants: {
+        "v1": { changes: {
+          pill: "The best business to buy in 2027",
+          headline: "One Amazon Brand Made Me <span class=\"hl\">$59,767 In Profit</span> Last Month. Here's Why You Should Buy One Too.",
+          subhead: "This is for you if you have <span class=\"kw\">$75,000 ready to invest</span> and want a business you can run remotely, with a verified sales history, that pays you biweekly and without it turning into a second job."
+        } },
+        "v2": { changes: {
+          pill: "The best business to buy in 2027",
+          headline: "Discover The <span class=\"hl\">Hidden Digital Business</span> Quietly Making Investors Wealthy.",
+          subhead: "Why buying an Amazon brand is the best business to buy in 2027. This is for you if you have <span class=\"kw\">$75,000 ready to invest</span> and want a remote business with verified sales history that pays you biweekly, backed by my advisory team."
+        } },
+        "v3": { changes: {
+          pill: "The best business to buy in 2027",
+          headline: "Looking At Buying A Boring Business? Discover Why You Should <span class=\"hl\">Buy An Amazon Brand</span> Instead.",
+          subhead: "This is for you if you have <span class=\"kw\">$75,000+ ready to invest</span> and don't want staff, a lease, or a storefront to manage, which turns into a second job. Instead, you want a business that runs remotely, with a verified sales history, which pays you biweekly."
+        } },
+        "v4": { changes: {
+          pill: "The best business to buy in 2027",
+          headline: "Looking For Your Next Investment? See How Investors Are Quietly Building Wealth With <span class=\"hl\">Amazon Brands</span>.",
+          subhead: "This is for you if you have <span class=\"kw\">$75,000+ ready to invest</span> and want a remote business with verified sales history, backed by my advisory team."
+        } }
+      }
+    },
+    {
       id: "vsl-control-2026-12",
       status: "off",                       // "running" | "off"
       pages: ["/vsl", "/vsl-organic"],
@@ -374,6 +409,25 @@
         } catch (e) {}
       };
       document.head.appendChild(sdk);
+    })();
+    /* Wistia (version A): same watch-depth meter through Wistia's player API,
+       so A and B record play and watch_25/50/75/95 the same way. main.js adds
+       the <wistia-player> element after this runs, so look for it a few times. */
+    var wlooks = 0;
+    (function findWistia() {
+      var wp = video && video.querySelector("wistia-player");
+      var wid = wp && wp.getAttribute("media-id");
+      if (!wid) { if (video && ++wlooks < 20) setTimeout(findWistia, 500); return; }
+      try {
+        window._wq = window._wq || [];
+        window._wq.push({ id: wid, onReady: function (v) {
+          try {
+            var feed = meter();
+            v.bind("play", function () { track("play"); });
+            v.bind("timechange", function (t) { feed(t, v.duration()); });
+          } catch (e) {}
+        } });
+      } catch (e) {}
     })();
   }
 
